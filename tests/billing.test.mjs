@@ -1,0 +1,13 @@
+import assert from "node:assert";
+import { monthRange, subtotal } from "../.t/billing.js";
+assert.equal(monthRange("2026-12").from, "2026-11-30T18:30:00.000Z");
+assert.equal(monthRange("2026-12").to, "2026-12-31T18:30:00.000Z");
+assert.equal(subtotal([{units:2,rate:700},{units:1,rate:1500}]), 2900);
+console.log("billing tests passed");
+const rates = [700, 1200, 1500, 4000, 850];
+assert.equal(subtotal(rates.map((rate) => ({ units: 2, rate }))), 16500);
+const { invoicePdf } = await import("../.t/pdf.js");
+const item = (n) => ({ doctor_name: "Dr Test", patient_name: "Patient " + n, case_type: "Premium Zirconia", units: 8, selected_teeth: ["1,1","1,2","1,3","1,4","1,5","1,6","1,7","1,8"], rate: 1500, amount: 12000 });
+const pdf = invoicePdf({ business: { "Business name": "SPM DENTAL CARE" }, clinic_name: "Test", bill_month: "2026-11-01", created_at: "2026-12-01", subtotal: 480000, discount: 0, total: 480000, status: "Pending", invoice_items: Array.from({ length: 40 }, (_, n) => item(n)) });
+(await import("node:fs")).writeFileSync("/tmp/t.pdf", pdf);
+console.log("rates and pdf generated");
